@@ -1,72 +1,115 @@
-import * as React from 'react';
-import { duration, styled } from '@mui/material/styles';
-import Card from '@mui/material/Card';
-import CardHeader from '@mui/material/CardHeader';
-import CardMedia from '@mui/material/CardMedia';
-import CardContent from '@mui/material/CardContent';
-import CardActions from '@mui/material/CardActions';
-import Avatar from '@mui/material/Avatar';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import { red } from '@mui/material/colors';
+import { useState, useEffect } from 'react';
+import {
+    Card,
+    CardHeader,
+    CardMedia,
+    CardContent,
+    CardActions,
+    IconButton,
+    Typography
+} from '@mui/material';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import ShareIcon from '@mui/icons-material/Share';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import './cardsAva.css';
 
-const ExpandMore = styled((props) => {
-    const { expand, ...other } = props;
-    return <IconButton {...other} />;
-})(({ Theme }) => ({
-    marginLeft: 'auto',
-    transition: Theme.transition.create('transform', {
-        duration: Theme.transition.duration.shortest,
-    }),
-    variants: [
-        {
-            props: ({ expand }) => !expand,
-            style: {
-                transform: 'rotate(0deg)',
-            },
-        },
-        {
-            props: ({ expand }) => !!expand,
-            style: {
-                transform: 'rotate(180deg)',
-            },
-        },
-    ],
-}));
-
 export default function RecipeReviewCard() {
-    const [expanded, setExpanded] = React.useState(false);
+    const idUsuario = localStorage.getItem("id_usuario");
 
-    const handleExpandClick = () => {
-    };
+    const [erro, setErro] = useState("");
+    const [avaliacoes, setAvaliacoes] = useState([]);
+
+    useEffect(() => {
+        async function buscarAva() {
+            try {
+                const resposta = await fetch(
+                    `https://lacstar-backend.onrender.com/avaliacoes_usuarios/${idUsuario}`
+                );
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    setErro(
+                        resultado.erro ||
+                        "Não foi possível buscar as avaliações."
+                    );
+                    return;
+                }
+
+                setAvaliacoes(resultado);
+                setErro("");
+
+            } catch (erro) {
+                console.error("Erro ao buscar avaliações:", erro);
+                setErro("Erro ao conectar com o servidor.");
+            }
+        }
+
+        if (idUsuario) {
+            buscarAva();
+        } else {
+            setErro("Nenhum usuário está identificado.");
+        }
+    }, [idUsuario]);
 
     return (
-        <Card className="avaliacaoCard" sx={{ maxWidth: 345 }}>
-            <CardHeader className={'headerCard'}
-                title="Nome"
-                subheader="Lançamento"
-            />
-            <CardMedia
-                component="img"
-                imagem=""
-            />
-            <CardContent>
-                <Typography className={'descricao'}>
-                    Descrição aqui
+        <main className="avaliacoes">
+            {erro && (
+                <Typography color="error" role="alert">
+                    {erro}
                 </Typography>
-            </CardContent>
-            <CardActions disableSpacing>
-                <IconButton aria-label="add to favorites" disableRipple>
-                    <FavoriteIcon />
-                </IconButton>
-                <IconButton aria-label="share" disableRipple>
-                    <ShareIcon />
-                </IconButton>
-            </CardActions>
-        </ Card>
+            )}
+            {!erro && avaliacoes.length === 0 && (
+                <Typography className="mensagemErroSemAva">
+                    Você ainda não possui avaliações cadastradas. Para criar sua primeira avaliação volte para a página principal e click em "criar avaliação"
+                </Typography>
+            )}
+
+            {avaliacoes.map((avaliacao) => (
+                <Card
+                    key={avaliacao.id}
+                    className="avaliacaoCard"
+                >
+                    <CardHeader
+                        className="headerCard"
+                        title={avaliacao.nome}
+                        subheader={avaliacao.categoria}
+                    />
+
+                    {avaliacao.imagem && (
+                        <CardMedia
+                            component="img"
+                            image={
+                                avaliacao.imagem
+                                    ? `https://lacstar-backend.onrender.com${avaliacao.imagem}`
+                                    : undefined
+                            }
+                            alt={`Imagem de ${avaliacao.nome}`}
+                        />
+                    )}
+
+                    <CardContent>
+                        <Typography className="descricao">
+                            {avaliacao.data}
+                        </Typography>
+                    </CardContent>
+
+                    <CardActions disableSpacing>
+                        <IconButton
+                            aria-label="Adicionar aos favoritos"
+                            disableRipple
+                        >
+                            <FavoriteIcon />
+                        </IconButton>
+
+                        <IconButton
+                            aria-label="Compartilhar avaliação"
+                            disableRipple
+                        >
+                            <ShareIcon />
+                        </IconButton>
+                    </CardActions>
+                </Card>
+            ))}
+        </main>
     );
 }

@@ -86,6 +86,7 @@ body {
     margin-left: 80px;
     height: 100px;
     width: 200px;
+    background: transparent;
 }
 
 .lacStarLogo {
@@ -100,4 +101,44 @@ body {
     max-width: 1350px;
     box-sizing: border-box;
     padding: 0 24px;
+}
+
+@media (max-width:600px){
+    .home{
+        display: block;
+        width: auto;
+        height:auto
+    }
+    .primeiro{
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .lacStar{
+        height: 60px;
+        width: 110px;
+        margin-left: 30px;
+    }
+
+    .lacStarLogo{
+        height: 300px;
+        margin-left: 55px;
+    }
+
+
+    .segundo{
+        align-items: center;
+        justify-content: center;
+        display: block;
+    }
+    .textoHome{
+        margin-top: 30px;
+    }
+
+    .buttonNovaAva{
+        margin-left: 100px;
+    }
+
+
+    
 }

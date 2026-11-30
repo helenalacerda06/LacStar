@@ -1,24 +1,101 @@
-import { useState } from 'react';
-import styles from './criarAvaliacao.css';
-import stylesVisualizacao from './visualizacaoAvaliacao/visualizacaoAvaliacao.css'
+import { useState, useEffect } from 'react';
+import { useNavigate } from "react-router-dom";
 import Rating from '@mui/material/Rating';
 import Stack from '@mui/material/Stack'
 import Header from '../../Header'
 import Footer from '../../Footer';
 import ButtoVoltar from '../../button/buttonVoltar'
+import './criarAvaliacao.css';
+import './visualizacaoAvaliacao/visualizacaoAvaliacao.css'
 
 
 function CriarAvaliação() {
-    const [nomeAvaliacao, setNomeAvaliacao] = useState("");
-
-    const [descricaoAvaliacao, setDescricaoAvaliacao] = useState("")
-    const [feedbackAvaliacao, setFeedbackAvaliacao] = useState("")
-    const [principaisPontos, setPrincipaisPontos] = useState("")
-    const [adicionarImagem, setAdicionarImagem] = useState(null)
+    const navigate = useNavigate();
+    const [nome, setNome] = useState("");
+    const [descricao, setDescricao] = useState("")
+    const [feedback, setFeedback] = useState("")
+    const [principais_pontos, setPrincipais_pontos] = useState("")
+    const [imagem, setImagem] = useState(null)
     const [categoria, setCategoria] = useState("")
-    const [estrela, setEstrela] = useState("")
-    const [data, setData] = useState("")
+    const [estrelas, setEstrelas] = useState("");
+    const [lancamento, setLancamento] = useState("")
     const [duracao, setDuracao] = useState("")
+    const idUsuario = localStorage.getItem("id_usuario");
+    const [imagemPreview, setImagemPreview] = useState(null);
+
+    useEffect(() => {
+        if (!imagem) {
+            setImagemPreview(null);
+            return;
+        }
+
+        const url = URL.createObjectURL(imagem);
+        setImagemPreview(url);
+
+        return () => URL.revokeObjectURL(url);
+    }, [imagem]);
+
+
+    async function AvaCriada(event) {
+        event.preventDefault();
+
+        try {
+            const formulario = new FormData();
+
+            formulario.append("categoria", categoria);
+            formulario.append("nome", nome);
+            formulario.append("descricao", descricao);
+            formulario.append("feedback", feedback);
+            formulario.append("principais_pontos", principais_pontos);
+            formulario.append("lancamento", lancamento);
+            formulario.append("duracao", duracao);
+            formulario.append("estrelas", String(estrelas));
+
+            if (imagem) {
+                formulario.append("imagem", imagem);
+            }
+
+            const resposta = await fetch(
+                "https://lacstar-backend.onrender.com/avaliacao",
+                {
+                    method: "POST",
+                    body: formulario
+                }
+            );
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                alert(dados.mensagem || dados.message || "Erro ao criar avaliação.");
+                return;
+            }
+
+            const relacionamento = await fetch(
+                "https://lacstar-backend.onrender.com/avaliacoes_usuario",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        id_usuario: idUsuario,
+                        id_avaliacao: dados.id_avaliacao,
+                        data_criacao: new Date().toISOString()
+                    })
+                }
+            );
+
+            if (!relacionamento.ok) {
+                alert("Avaliação criada, mas houve um erro ao vinculá-la ao usuário.");
+                return;
+            }
+
+            navigate("/home");
+        } catch (erro) {
+            console.error("Erro ao criar avaliação:", erro);
+            alert("Não foi possível conectar ao servidor.");
+        }
+    }
 
 
     return (
@@ -27,23 +104,27 @@ function CriarAvaliação() {
             <main>
 
                 <h1 className="tituloAvaliacao">Criar nova avaliação</h1>
-                <section className="containerAvaliacao">
-                    <form className="Form">
+
+                <section className="containerAvaliacao" >
+
+                    <form className="Form" onSubmit={AvaCriada}>
+
                         <label className="label">Categoria</label>
+
                         <select className="select" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                             <option value='' className='select' >Selecione uma categoria</option>
                             <option value='Filme' className='select' >Filme</option>
-                            <option value='Serie' className='select' >Serie</option>
+                            <option value='Série' className='select' >Série</option>
                             <option value='Livro' className='select' >Livro</option>
                         </select>
-                        <label className="label">Nome</label>
+                        <label className="label">Nome da Obra</label>
                         <input
                             className="input"
                             placeholder='Nome da avaliação'
                             id='nomeAvaliacao'
                             type="text"
-                            value={nomeAvaliacao}
-                            onChange={(e) => setNomeAvaliacao(e.target.value)}
+                            value={nome}
+                            onChange={(e) => setNome(e.target.value)}
                         />
                         <label className="label">Descrição</label>
                         <input
@@ -51,40 +132,42 @@ function CriarAvaliação() {
                             placeholder='Descrição da avaliação'
                             id='descricao'
                             type="text"
-                            value={descricaoAvaliacao}
-                            onChange={(e) => setDescricaoAvaliacao(e.target.value)}
+                            value={descricao}
+                            onChange={(e) => setDescricao(e.target.value)}
                         />
-                        <label className="label">Fedback</label>
+
+                        <label className="label">Feedback</label>
+
                         <input
                             className="input"
                             placeholder='Oque você achou da obra?'
                             id='feedback'
-                            value={feedbackAvaliacao}
+                            value={feedback}
                             type="text"
-                            onChange={(e) => setFeedbackAvaliacao(e.target.value)}
+                            onChange={(e) => setFeedback(e.target.value)}
                         />
                         <label className="label">Principais pontos</label>
                         <input
                             className="input"
                             placeholder='Pontos importantes'
-                            id='principaisPontos'
+                            id='principais_pontos'
                             type="text"
-                            value={principaisPontos}
-                            onChange={(e) => setPrincipaisPontos(e.target.value)}
+                            value={principais_pontos}
+                            onChange={(e) => setPrincipais_pontos(e.target.value)}
                         />
 
                         <label className="label">Imagem</label>
-                        <input
-                            className='input'
-                            id='imagem'
-                            type="file"
-                            accept='image/'
 
+                        <input
+                            className="input"
+                            id="imagem"
+                            type="file"
+                            accept="image/*"
                             onChange={(e) => {
                                 const arquivo = e.target.files[0];
+
                                 if (arquivo) {
-                                    const imagemURL = URL.createObjectURL(arquivo);
-                                    setAdicionarImagem(imagemURL)
+                                    setImagem(arquivo);
                                 }
                             }}
                         />
@@ -94,9 +177,9 @@ function CriarAvaliação() {
                             className='input'
                             id='data'
                             type='date'
-                            value={data}
+                            value={lancamento}
                             accept=''
-                            onChange={(e) => setData(e.target.value)}
+                            onChange={(e) => setLancamento(e.target.value)}
                         />
 
                         <label className='label'>Duração</label>
@@ -109,48 +192,57 @@ function CriarAvaliação() {
 
                         />
 
-                        <label className="nota">Nota</label>
+                        <label className="label">Nota</label>
                         <Stack className='estrela' spacing={1}>
                             <Rating
                                 name="half-rating-read"
-                                value={estrela}
-                                onChange={(e) => setEstrela(e.target.value)}
+                                value={estrelas}
+                                onChange={(e, novoValor) => setEstrelas(novoValor)}
                             />
                         </Stack>
+
+                        <button
+                            className="buttonPublicar"
+                            type="submit"
+                            id="buttonPublicar"
+                        >
+                            Publicar
+                        </button>
+
                     </form>
 
                     <div className="visualizacaoWrapper">
                         <article className={"containerVisualizacao"}>
-                            <h1 className="tituloVisualizacao">{nomeAvaliacao}</h1>
-                            {nomeAvaliacao == "" && <h1 className='tituloVisualizacaoNull'>nome da obra</h1>}
+                            <h1 className="tituloVisualizacao">{nome}</h1>
+                            {nome === "" && <h1 className='tituloVisualizacaoNull'>Nome da Obra</h1>}
                             <section className='areaImagem'>
-                                {adicionarImagem && (<img className="imagemAvaliacao" src={adicionarImagem} />)}
-                                {adicionarImagem == null && <h3 className="imagemAvaliacaoNull">Área Do banner</h3>}
+                                {imagemPreview && (<img className="imagemAvaliacao" src={imagemPreview} alt="Imagem da avaliação"/>)}
+                                {!imagemPreview && (<h3 className="imagemAvaliacaoNull">Área do banner</h3>)}
 
                                 {categoria !== "" && <p className='categoria'>Categoria: {categoria}</p>}
-                                {categoria == "" && <p className='categoriaNull'> Categoria: </p>}
+                                {categoria === "" && <p className='categoriaNull'> Categoria: </p>}
 
-                                {data !== "" && <p className='lancamento'>Lançamento: {data}</p>}
-                                {data == "" && <p className='lancamentoNull'>Lançamento: </p>}
+                                {lancamento !== "" && <p className='lancamento'>Lançamento: {lancamento}</p>}
+                                {lancamento === "" && <p className='lancamentoNull'>Lançamento: </p>}
 
                                 {duracao !== "" && <p className='duracao'>Duração: {duracao}</p>}
-                                {duracao == "" && <p className='duracaoNull'>Duração: </p>}
+                                {duracao === "" && <p className='duracaoNull'>Duração: </p>}
 
-                                {estrela !== "" && <p className='estrela'><Rating name="half-rating" defaultValue={estrela} precision={estrela} readOnly /></p>}
-                                {estrela == "" && <p className='estrela'><Rating name="half-rating" defaultValue={estrela} readOnly /></p>}
+                                {estrelas !== "" && <p className='estrela'><Rating name="half-rating" defaultValue={estrelas} precision={estrelas} readOnly /></p>}
+                                {estrelas === "" && <p className='estrela'><Rating name="half-rating" defaultValue={estrelas} readOnly /></p>}
+
                             </section>
                             <section className='areaInformacoes'>
-                                {descricaoAvaliacao !== '' && <p className="containerDescricao">{descricaoAvaliacao}</p>}
-                                {descricaoAvaliacao =="" && <h3 className='containerDescricaoNull'>Descrição</h3>}
+                                {descricao !== '' && <p className="containerDescricao">{descricao}</p>}
+                                {descricao === "" && <h3 className='containerDescricaoNull'>Descrição</h3>}
 
-                                {feedbackAvaliacao !== "" && <p className="containerDescricao">{feedbackAvaliacao}</p>}
-                                {feedbackAvaliacao == "" && <h3 className='containerDescricaoNull'>Feedback</h3>}
+                                {feedback !== "" && <p className="containerDescricao">{feedback}</p>}
+                                {feedback === "" && <h3 className='containerDescricaoNull'>Feedback</h3>}
 
-                                {principaisPontos !== "" && <p className="containerDescricao">{principaisPontos}</p>}
-                                {principaisPontos == "" && <h3 className='containerDescricaoNull'>Principais Pontos</h3>}
+                                {principais_pontos !== "" && <p className="containerDescricao">{principais_pontos}</p>}
+                                {principais_pontos === "" && <h3 className='containerDescricaoNull'>Principais Pontos</h3>}
                             </section>
                         </article>
-                        <button className='buttonPublicar'>Publicar</button>
                     </div>
                 </section>
                 <ButtoVoltar />

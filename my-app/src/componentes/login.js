@@ -1,18 +1,24 @@
 import './login.css';
 import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
+import Erro from '../erro.svg';
+
 
 function Login({ onLogin }) {
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
-async function fazerLogin(event) {
+    const [carregando, setCarregando] = useState(false);
+    const [erro, setErro] = useState("");
+
+    async function fazerLogin(event) {
 
         event.preventDefault();
+        setErro("");
+        setCarregando(true);
         try {
-            const resposta = await fetch(
-                "http://localhost:3001/login",
+              const resposta = await fetch("https://lacstar-backend.onrender.com/login",
                 {
                     method: "POST",
                     headers: {
@@ -30,18 +36,22 @@ async function fazerLogin(event) {
 
             if (resposta.ok) {
                 localStorage.setItem(
-                    "usuarioId",
+                    "id_usuario",
                     usuario.id
                 );
+                localStorage.setItem("nomeUsuario", usuario.nome);
 
                 navigate("/home");
 
             } else {
-                alert(usuario.erro);
+                setErro(usuario.erro || usuario.mensagem || usuario.mensagemErro);
             }
 
         } catch (erro) {
             console.error("Erro no login:", erro);
+            setErro("Não foi possível conectar ao servidor. Verifique se a API está iniciada.");
+        } finally {
+            setCarregando(false);
         }
     }
 
@@ -79,10 +89,16 @@ return (
                 />
 
 
-                <button className='button' type='submit' id='buttonLogar'  >
-                    Login
-                </button>
+                 <button className='button' type='submit' disabled={carregando}>
+                        {carregando ? "Carregando..." : "Logar"}
+                    </button>
             </form>
+            {erro &&
+             <div className="mensagemErro">
+                <h5 className="tituloErro">{erro}</h5>
+                <img className="imagemErro" src={Erro} alt="Imagem de erro" />
+                <p className="mensagem">Verifique se o e-mail e a senha estão corretos ou se você já possui cadastro.</p>
+            </div>}
         </main>
 )
 }

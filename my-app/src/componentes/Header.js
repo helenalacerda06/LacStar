@@ -1,47 +1,60 @@
 import './Header.css';
 import Logo from '../logo.png'
-import Home from './pages/inicio/home'
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Header() {
 
-    const [nomeUsuario, setNomeUsuario] = useState("");
-    const [email, setEmail] = useState("");
+  const [nome_usuario, setNomeUsuario] = useState("");
+  const [email, setEmail] = useState("");
+  const navigate = useNavigate();
 
-    useEffect(() => {
+  function irParaMinhasAva() {
+    navigate("/minhas-ava")
+  }
 
-        async function buscarUsuario() {
+  function irParaHome() {
+    navigate("/home")
+  }
 
-            const idUsuario =
-                localStorage.getItem("usuarioId");
-            try {
-                const resposta = await fetch(
-                    `http://localhost:3001/usuario/${idUsuario}`
-                );
+  useEffect(() => {
 
-                const usuario = await resposta.json();
+    async function buscarUsuario() {
 
-                console.log("Usuário atual:", usuario);
+      const id_usuario =
+        localStorage.getItem("id_usuario");
+      try {
+        const resposta = await fetch(
+          `https://localhost:3001/usuario/${id_usuario}`
+        );
 
-                setNomeUsuario(usuario.nome);
-                setEmail(usuario.email);
-            } catch (erro) {
-                console.error(
-                    "Erro ao buscar usuário:",
-                    erro
-                );
-            }
-        }
-        buscarUsuario();
-    }, []);
+        const usuario = await resposta.json();
+
+        console.log("Usuário atual:", usuario);
+
+        setNomeUsuario(usuario.nome);
+        setEmail(usuario.email);
+      } catch (erro) {
+        console.error(
+          "Erro ao buscar usuário:",
+          erro
+        );
+      }
+    }
+    buscarUsuario();
+  }, []);
 
   return (
     <header className="header">
       <img src={Logo} alt="Logo" className="header-logo" />
-      <p className='nomeUsuario'> {nomeUsuario} \ {email}</p>
+      <h3 className='nome_usuario'> {nome_usuario} \ {email}</h3>
       <nav>
-        <a href="Home">Início</a>
-        <a href="#">Sobre</a>
+        <button className="buttonHeader" onClick={irParaHome}>
+          Início
+        </button>
+        <button className="buttonHeader" onClick={irParaMinhasAva}>
+          Minhas avaliações
+        </button>
       </nav>
     </header>
   );
