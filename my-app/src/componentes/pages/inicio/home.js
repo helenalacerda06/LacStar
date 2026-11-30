@@ -47,7 +47,7 @@ function Home() {
                 </section>
             </main>
             <PaginaCadsAva />
-            <MinhasAva />
+            {/* <MinhasAva /> */}
             <Footer/>
         </>
 
