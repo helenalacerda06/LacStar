@@ -15,28 +15,28 @@ function Home() {
     }
     return (
 
-        <div>
+        <>
             <Header />
             <main className="home">
-                <div className="primeiro">
-                    <img
+                <section className="primeiro">
+                    <img 
                         className='lacStar'
                         src={LacStar}
                         alt="Lac Star"
                         width="700"
                         height="340"
                     />
-                    <img
-                        className='lacStarLogo'
+                    <img 
+                        className='lacStarLogo' 
                         src={LacStarLogo}
                         alt="Lac Star Logo"
-                        height="340"
-                    />
-                </div>
+                        height="340" />
+                </section>
 
-                <div className='segundo'>
-                    <h3 className='textoHome'>
-                         Encontre filmes, séries e livros que combinam com você. Explore avaliações feitas por outros usuários, compartilhe suas próprias opiniões e interaja com diferentes recomendações.<br />
+                <section className='segundo'>
+                    <h3 className='textoHome'> 
+                      Encontre filmes, séries e livros que combinam com você. Explore avaliações feitas por outros usuários, compartilhe suas próprias opiniões e interaja com diferentes recomendações.<br />
+
                         Aqui, cada avaliação ajuda a descobrir uma nova história.</h3>
                     <button onClick={irParaCriarAvaliacao} className='buttonNovaAva'>
                         <span className='iconNovaAva'>
@@ -44,16 +44,12 @@ function Home() {
                         </span>
                         Criar Avaliação
                     </button>
-                </div>
+                </section>
             </main>
-            <bory>
-
-                <PaginaCadsAva />
-
-            </bory>
-            {/* <UsuarioNaoEncontrado /> */}
-            <Footer />
-        </div >
+            <PaginaCadsAva />
+            <MinhasAva />
+            <Footer/>
+        </>
 
     )
 }
