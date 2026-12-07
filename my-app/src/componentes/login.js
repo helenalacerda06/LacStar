@@ -55,49 +55,52 @@ function Login({ onLogin }) {
         }
     }
 
-    return (
-        <div>
-            <div className='container'>
-                <h1 className='titulo'>Login</h1>
+return (
+        <main className='container'>
+            <h1 className='titulo'>Login</h1>
 
-                <form className="form" onSubmit={fazerLogin}>
-                    <label className='label'>E-mail</label>
-                    <input
-                        className="input"
-                        placeholder='seuemail@exemplo.com'
-                        id='email'
-                        type='email'
-                        required
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                    />
+            <form className="form" onSubmit={fazerLogin}>
+                <label className='label'>Nome do usuário</label>
+                <input
+                    className="input"
+                    placeholder='Seu nome'
+                    id='nomes'
+                    type='text'
+                />
 
-                    <label className='label'>Digite sua senha</label>
-                    <input
-                        className="input"
-                        type='password'
-                        placeholder='********'
-                        id='senha'
-                        value={senha}
-                        required
-                        onChange={(event) => setSenha(event.target.value)}
-                    />
+                <label className='label'>E-mail</label>
+                <input
+                    className="input"
+                    placeholder='seuemail@exemplo.com'
+                    id='email'
+                    type='email'
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                />
+
+                <label className='label'>Senha</label>
+                <input
+                    className="input"
+                    type='password'
+                    placeholder='********'
+                    id='senha'
+                    value={senha}
+                    onChange={(event) => setSenha(event.target.value)}
+                />
 
 
-                    <button className='button' type='submit' disabled={carregando}>
+                 <button className='button' type='submit' disabled={carregando}>
                         {carregando ? "Carregando..." : "Logar"}
                     </button>
-                </form>
-            </div>
-
+            </form>
             {erro &&
              <div className="mensagemErro">
                 <h5 className="tituloErro">{erro}</h5>
                 <img className="imagemErro" src={Erro} alt="Imagem de erro" />
                 <p className="mensagem">Verifique se o e-mail e a senha estão corretos ou se você já possui cadastro.</p>
             </div>}
-        </div>
-    )
+        </main>
+)
 }
 
 export default Login
