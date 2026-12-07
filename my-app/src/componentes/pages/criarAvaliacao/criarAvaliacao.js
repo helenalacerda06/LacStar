@@ -42,21 +42,21 @@ function CriarAvaliação() {
         try {
             const formulario = new FormData();
 
-            formulario.append("categoria", categoria);
-            formulario.append("nome", nome);
-            formulario.append("descricao", descricao);
-            formulario.append("feedback", feedback);
-            formulario.append("principais_pontos", principais_pontos);
-            formulario.append("lancamento", lancamento);
-            formulario.append("duracao", duracao);
-            formulario.append("estrelas", String(estrelas));
+            formulario.append("categoria_avaliacao", categoria);
+            formulario.append("nome_avaliacao", nome);
+            formulario.append("descricao_avaliacao", descricao);
+            formulario.append("feedback_avaliacao", feedback);
+            formulario.append("principais_pontos_avaliacao", principais_pontos);
+            formulario.append("lancamento_avaliacao", lancamento);
+            formulario.append("tempo_duracao_avaliacao", duracao);
+            formulario.append("estrelas_avaliacao", String(estrelas));
 
             if (imagem) {
-                formulario.append("imagem", imagem);
+                formulario.append("imagens_avaliacao", imagem);
             }
 
             const resposta = await fetch(
-                "https://lacstar-backend.onrender.com/avaliacao",
+                "http://localhost:3001/avaliacoes",
                 {
                     method: "POST",
                     body: formulario
@@ -71,7 +71,7 @@ function CriarAvaliação() {
             }
 
             const relacionamento = await fetch(
-                "https://lacstar-backend.onrender.com/avaliacoes_usuario",
+                "http://localhost:3001",
                 {
                     method: "POST",
                     headers: {
@@ -216,7 +216,7 @@ function CriarAvaliação() {
                             <h1 className="tituloVisualizacao">{nome}</h1>
                             {nome === "" && <h1 className='tituloVisualizacaoNull'>Nome da Obra</h1>}
                             <section className='areaImagem'>
-                                {imagemPreview && (<img className="imagemAvaliacao" src={imagemPreview} alt="Imagem da avaliação"/>)}
+                                {imagemPreview && (<img className="imagemAvaliacao" src={imagemPreview} alt="Imagem da avaliação" />)}
                                 {!imagemPreview && (<h3 className="imagemAvaliacaoNull">Área do banner</h3>)}
 
                                 {categoria !== "" && <p className='categoria'>Categoria: {categoria}</p>}
