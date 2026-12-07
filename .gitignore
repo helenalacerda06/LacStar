@@ -13,5 +13,15 @@ build/
 dist/
 
 # Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
+specs
+
+# Editor, operating system, and temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

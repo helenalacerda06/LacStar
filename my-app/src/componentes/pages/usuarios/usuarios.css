@@ -1,0 +1,62 @@
+.usuariosPage {
+    box-sizing: border-box;
+    min-height: calc(100vh - 100px);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 130px 24px 48px;
+    color: #302435;
+    font-family: sans-serif;
+}
+
+.tituloUsuarios {
+    margin: 0 0 24px;
+    color: #6d4568;
+}
+
+.mensagemUsuarios {
+    padding: 18px 20px;
+    border: 1px solid #d99dce;
+    border-radius: 12px;
+    background: #fff7fd;
+    color: #302435;
+}
+
+.usuariosTabelaContainer {
+    overflow-x: auto;
+    border: 1px solid #d99dce;
+    border-radius: 12px;
+    background: #fff7fd;
+}
+
+.usuariosTabela {
+    width: 100%;
+    border-collapse: collapse;
+    color: #302435;
+    text-align: left;
+}
+
+.usuariosTabela th,
+.usuariosTabela td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #efd6eb;
+}
+
+.usuariosTabela th {
+    background: #f8d9f6;
+    color: #402d3f;
+}
+
+.usuariosTabela tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .usuariosPage {
+        padding: 150px 16px 32px;
+    }
+
+    .usuariosTabela th,
+    .usuariosTabela td {
+        padding: 12px;
+    }
+}
