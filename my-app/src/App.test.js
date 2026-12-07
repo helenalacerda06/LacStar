@@ -1,27 +1,17 @@
-import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import App from './App';
+import { AppRoutes } from './App';
 
-jest.mock('./componentes/pages/inicio/home', () => () => null);
-jest.mock('./componentes/pages/criarAvaliacao/criarAvaliacao', () => () => null);
-jest.mock('./componentes/login', () => () => null);
-jest.mock('./componentes/cadastrar', () => () => null);
-jest.mock('./componentes/pages/minhasAva/minhasAva', () => () => null);
+test('renderiza login e navega para criar avaliação', () => {
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <AppRoutes />
+    </MemoryRouter>
+  );
 
-jest.mock('./servicos/usuarios', () => ({
-    listarUsuarios: jest.fn().mockResolvedValue([]),
-    cadastrarUsuario: jest.fn()
-}));
+  expect(screen.getByRole('heading', { name: /login/i })).toBeInTheDocument();
 
-test('renderiza a página de usuários na rota /usuarios', async () => {
-    render(
-        <MemoryRouter initialEntries={['/usuarios']}>
-            <App />
-        </MemoryRouter>
-    );
+  fireEvent.click(screen.getByRole('button', { name: /^login$/i }));
 
-    expect(
-        await screen.findByRole('heading', { name: 'Usuários' })
-    ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /criar nova avaliação/i })).toBeInTheDocument();
 });

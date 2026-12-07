@@ -66,13 +66,6 @@
     margin-left: 10px;
   }
 
-  .erroUsuario {
-    margin: 0 12px;
-    color: #8b1e3f;
-    font-family: sans-serif;
-    font-weight: 600;
-  }
-
   @media (max-width: 600px) {
     .header {
       height: auto;

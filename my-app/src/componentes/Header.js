@@ -1,83 +1,59 @@
 import './Header.css';
-import Logo from '../logo.png';
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { listarUsuarios } from '../servicos/usuarios';
+import Logo from '../logo.png'
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Header() {
-  const [nomeUsuario, setNomeUsuario] = useState(
-    localStorage.getItem('nome_usuario') || ''
-  );
-  const [email, setEmail] = useState('');
-  const [erro, setErro] = useState('');
+
+  const [nome_usuario, setNomeUsuario] = useState("");
+  const [email, setEmail] = useState("");
   const navigate = useNavigate();
 
   function irParaMinhasAva() {
-    navigate('/minhas-ava');
+    navigate("/minhas-ava")
   }
 
   function irParaHome() {
-    navigate('/home');
-  }
-
-  function irParaUsuarios() {
-    navigate('/usuarios');
+    navigate("/home")
   }
 
   useEffect(() => {
-    let cancelado = false;
-    const idUsuario = localStorage.getItem('id_usuario');
-    if (!idUsuario) {
-      return () => {
-        cancelado = true;
-      };
-    }
 
     async function buscarUsuario() {
+
+      const id_usuario =
+        localStorage.getItem("id_usuario");
       try {
-        const usuarios = await listarUsuarios();
-        if (cancelado) {
-          return;
-        }
-        const usuario = usuarios.find(
-          (item) => item && String(item.id) === idUsuario
+        const resposta = await fetch(
+          `https://localhost:3001/usuario/${id_usuario}`
         );
-        if (!usuario) {
-          setErro('Não foi possível encontrar o usuário atual.');
-          return;
-        }
-        setNomeUsuario(typeof usuario.nome === 'string' ? usuario.nome : '');
-        setEmail(typeof usuario.email === 'string' ? usuario.email : '');
-      } catch {
-        if (!cancelado) {
-          setErro('Não foi possível carregar os dados do usuário.');
-        }
+
+        const usuario = await resposta.json();
+
+        console.log("Usuário atual:", usuario);
+
+        setNomeUsuario(usuario.nome);
+        setEmail(usuario.email);
+      } catch (erro) {
+        console.error(
+          "Erro ao buscar usuário:",
+          erro
+        );
       }
     }
-
     buscarUsuario();
-
-    return () => {
-      cancelado = true;
-    };
   }, []);
 
   return (
     <header className="header">
       <img src={Logo} alt="Logo" className="header-logo" />
-      <h3 className="nomeUsuario">
-        {nomeUsuario && email ? `${nomeUsuario} / ${email}` : nomeUsuario}
-      </h3>
-      {erro && <p className="erroUsuario" role="alert">{erro}</p>}
+      <h3 className='nome_usuario'> {nome_usuario} \ {email}</h3>
       <nav>
         <button className="buttonHeader" onClick={irParaHome}>
           Início
         </button>
         <button className="buttonHeader" onClick={irParaMinhasAva}>
           Minhas avaliações
-        </button>
-        <button className="buttonHeader" onClick={irParaUsuarios}>
-          Usuários
         </button>
       </nav>
     </header>

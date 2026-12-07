@@ -4,9 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import './cadastrar.css'
 import Erro from '../erro.svg';
-import { cadastrarUsuario } from '../servicos/usuarios';
 
-function Cadastro() {
+function Cadastro({ onCadastro }) {
     const navigate = useNavigate();
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
@@ -20,20 +19,26 @@ function Cadastro() {
         setCarregando(true);
 
         try {
-            const resultado = await cadastrarUsuario({
-                nome: nome.trim(),
-                email: email.trim(),
-                data_nascimento
+             const resposta = await fetch("http://localhost:3001/usuarios", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ nome, email, data_nascimento })
             });
+            const resultado = await resposta.json();
+
+            if (!resposta.ok) {
+                setErro(resultado.erro || "Não foi possível criar a conta.");
+                return;
+            }
 
             localStorage.setItem("id_usuario", resultado.id);
-            localStorage.setItem("nome_usuario", resultado.nome);
+            localStorage.setItem("nome_usuario", nome);
             navigate("/home");
-        } catch (erroRequisicao) {
-            console.error("Erro no cadastro:", erroRequisicao);
-            setErro(erroRequisicao instanceof TypeError
-                ? "Não foi possível conectar ao servidor. Verifique se a API está iniciada."
-                : erroRequisicao.message || "Não foi possível criar a conta.");
+        } catch (erro) {
+            console.error("Erro no cadastro:", erro);
+            setErro("Não foi possível conectar ao servidor. Verifique se a API está iniciada.");
         } finally{
             setCarregando(false)
         }
@@ -51,7 +56,7 @@ function Cadastro() {
 
                 <section className='ladoDois' aria-label='Dados de cadastro'>
                     <form className="form" onSubmit={Cadastrar}>
-                        <label className='label' htmlFor='nome'>Nome do usuário</label>
+                        <label className='label' >Nome do usuário</label>
                         <input
                             className="input"
                             placeholder='Seu nome'
@@ -61,7 +66,7 @@ function Cadastro() {
                             value={nome}
                             onChange={(event) => setNome(event.target.value)}
                         />
-                        <label className="label" htmlFor='aniversario'>Data de nascimento</label>
+                        <label className="label" >Data de nascimento</label>
                         <input
                             className="input"
                             id='aniversario'
@@ -70,7 +75,7 @@ function Cadastro() {
                             value={data_nascimento}
                             onChange={(event) => setData_nascimento(event.target.value)}
                         />
-                        <label className='label' htmlFor='email'>E-mail</label>
+                        <label className='label' >E-mail</label>
                         <input
                             className="input"
                             placeholder='seuemail@exemplo.com'
@@ -80,8 +85,15 @@ function Cadastro() {
                             value={email}
                             onChange={(event) => setEmail(event.target.value)}
                         />
+                        <label className='label'>Senha</label>
+                        <input
+                            className='input'
+                            placeholder='Digite uma senha'
+                            id='senha'
+                            type='password'
+                        />
                         <div className='buttons'>
-                            <button className='buttonCa' type='submit' disabled={carregando}>
+                            <button className='buttonCa' type='submit' disable={carregando}>
                             {carregando ? "Carregando..." : "Cadastrar"}
                         </button>
                         <nav className='buttonLo'>
@@ -92,9 +104,11 @@ function Cadastro() {
                 </section>
             </article>
             {erro &&
-                <div className="mensagemErro" role="alert">
+                <div className="mensagemErro">
                     <h5 className="tituloErro">{erro}</h5>
                     <img className="imagemErro" src={Erro} alt="Imagem de erro" />
+                    <p className="mensagem">Esse e-mail já está em uso, vá para o login ou tente com outro e-mail.</p>
+
                 </div>}
         </main>
         
